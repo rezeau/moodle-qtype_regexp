@@ -29,7 +29,7 @@
  *
  * Also used if you click the duplicate quiz button in a course.
  *
- * @copyright  2017 Joseph Rézeau
+ * @copyright  2017 Joseph RÃ©zeau
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class restore_qtype_regexp_plugin extends restore_qtype_plugin {

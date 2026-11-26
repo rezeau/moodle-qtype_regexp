@@ -1,3 +1,24 @@
+26/11/2026
+version 2026112600 release 5.3.0 for Moodle 5.0 - 5.3
+- Compatibility with Moodle 5.0 - 5.3 (question banks as activities, PHP 8.2 - 8.4).
+  Sites on Moodle 4.x should keep using release 5.0.0.
+- SECURITY: HTML typed by a student is now escaped in the "wrong words / misplaced words"
+  feedback line (it was output as HTML, allowing script injection into teachers' review pages).
+- SECURITY: answers longer than 1000 characters are rejected with a validation message and
+  remove_blanks() is now linear, so very long answers can no longer tie up the server.
+- SECURITY: permutation groups are limited to 7 items ([[_a_ _b_ ...]]), both on saving and at run time.
+- Removed the Access-Control-Allow-Origin header sent from db/mobile.php.
+- Moved the locallib.php functions into the autoloaded class \qtype_regexp\local\helper.
+  The global functions remain as deprecated wrappers (declared only if the name is free) so that
+  the regexp question behaviours keep working.
+- Fixed "complete" detection for correct answers containing $ * ? ( ) characters.
+- XML export now writes the real answer feedback format; XML import no longer reads undefined properties.
+- Alternate answers region falls back to a <details> element if print_collapsible_region is unavailable.
+- Behat tests rewritten for activity question banks; PHPUnit tests use CoversClass attributes;
+  new unit tests for the helper class; CI runs Moodle 5.0 - 5.3.
+- Converted remaining Latin-1 files to UTF-8.
+- Requires the regexp question behaviours version 2026112600 (release 5.3.0).
+--------------------------------------------------------------------------------
 04/06/2019
 version 2019052100 for moodle 3.7
 version 2019052101
@@ -6,7 +27,7 @@ added the inline input feature for the mobile version (based on same feature for
 12/01/2019
 version  = 2019011301
 - Version Halloween 2018 has many changes
-- Switching maintainance from Nicolas Dunand back to Joseph Rézeau
+- Switching maintainance from Nicolas Dunand back to Joseph RÃ©zeau
 - With many thanks to Nicolas for his maintainance work in the past 4 years!
 - changed CSS rules of misplaced words and wrong words for a better display
 - added a 3rd Help option: Get or buy one word OR one punctuation mark

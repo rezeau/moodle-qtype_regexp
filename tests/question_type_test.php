@@ -37,6 +37,7 @@ require_once($CFG->dirroot . '/question/type/regexp/edit_regexp_form.php');
  * @copyright based on work by 2007 The Open University
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\qtype_regexp::class)]
 final class question_type_test extends \advanced_testcase {
     /** @var qtype_regexp instance of the question type class to test. */
     protected $qtype;
@@ -62,7 +63,7 @@ final class question_type_test extends \advanced_testcase {
      /**
       * Test the valuue returned by name  method.
       *
-      * @covers ::name()
+      * @covers \qtype_regexp::name
       */
     public function test_name(): void {
         $this->assertEquals($this->qtype->name(), 'regexp');
@@ -75,7 +76,7 @@ final class question_type_test extends \advanced_testcase {
      *  If it returns true, it must implement the get_possible_responses method, and  question_definition class must
      *  implement the classify_response method.
      *
-     * @covers ::can_analyse_responses()
+     * @covers \qtype_regexp::can_analyse_responses
      */
     public function test_can_analyse_responses(): void {
         $this->assertTrue($this->qtype->can_analyse_responses());
@@ -84,7 +85,7 @@ final class question_type_test extends \advanced_testcase {
     /**
      * Test the behaviour of get_possible_responses method.
      *
-     * @covers ::get_possible_responses
+     * @covers \qtype_regexp::get_possible_responses
      */
     public function test_get_possible_responses(): void {
         $q = \test_question_maker::get_question_data('regexp');
@@ -105,7 +106,7 @@ final class question_type_test extends \advanced_testcase {
     /**
      * Test the behaviour of save_question method.
      *
-     * @covers ::save_question
+     * @covers \qtype_regexp::save_question
      */
     public function test_question_saving_frenchflag(): void {
         $this->resetAfterTest(true);

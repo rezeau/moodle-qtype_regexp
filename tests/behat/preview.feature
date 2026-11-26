@@ -14,9 +14,12 @@ Feature: Preview a Regexp question
     And the following "course enrolments" exist:
       | user    | course | role           |
       | teacher | C1     | editingteacher |
+    And the following "activities" exist:
+      | activity | name    | intro           | course | idnumber |
+      | qbank    | Qbank 1 | Question bank 1 | C1     | qbank1   |
     And the following "question categories" exist:
-      | contextlevel | reference | name           |
-      | Course       | C1        | Test questions |
+      | contextlevel    | reference | name           |
+      | Activity module | qbank1    | Test questions |
     And the following "questions" exist:
       | questioncategory | qtype  | name       | template |
       | Test questions   | regexp | regexp-001 | cat_bat_rat |
@@ -33,6 +36,17 @@ Feature: Preview a Regexp question
     And I set the field with xpath "//div[@class='qtext']//input[contains(@id, '1_answer')]" to "cat"
     And I press "Check"
     Then I should see "The best answer."
+
+  @javascript @_switch_window
+  Scenario: HTML typed by a student is shown as text in the feedback, not interpreted
+    When I am on the "regexp-001" "core_question > preview" page logged in as teacher
+    And I set the following fields to these values:
+      | behaviour | immediatefeedback |
+    And I press "saverestart"
+    And I set the field with xpath "//div[@class='qtext']//input[contains(@id, '1_answer')]" to "<b>dog</b>"
+    And I press "Check"
+    Then I should see "dog" in the ".specificfeedback" "css_element"
+    And "//div[contains(@class, 'specificfeedback')]//b" "xpath_element" should not exist
 
   @javascript @_switch_window
   Scenario: Preview a Regexp question with correct answer

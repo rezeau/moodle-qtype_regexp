@@ -41,12 +41,12 @@ require_once($CFG->dirroot . '/question/type/regexp/question.php');
  *
  * @copyright  2021 Joseph REZEAU
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @coversDefaultClass \question\type\regexp\question
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\qtype_regexp_question::class)]
 final class question_test extends \advanced_testcase {
     /**
      * Test compare_string_with_wildcard() method.
-     * @covers ::compare_string_with_wildcard method
+     * @covers \qtype_regexp_question::compare_string_with_wildcard
      */
     public function test_compare_string_with_wildcard(): void {
         // Test case.
@@ -81,7 +81,7 @@ final class question_test extends \advanced_testcase {
 
     /**
      * Test is_complete_response() method.
-     * @covers ::is_complete_response
+     * @covers \qtype_regexp_question::is_complete_response
      */
     public function test_is_complete_response(): void {
         $question = \test_question_maker::make_question('regexp');
@@ -95,7 +95,7 @@ final class question_test extends \advanced_testcase {
 
     /**
      * Test is_gradable_response method.
-     * @covers ::is_gradable_response
+     * @covers \qtype_regexp_question::is_gradable_response
      */
     public function test_is_gradable_response(): void {
         $question = \test_question_maker::make_question('regexp');
@@ -109,7 +109,7 @@ final class question_test extends \advanced_testcase {
 
     /**
      * Test test_grading method.
-     * @covers ::grade_response
+     * @covers \qtype_regexp_question::grade_response
      */
     public function test_grading(): void {
         $question = \test_question_maker::make_question('regexp');
@@ -121,7 +121,7 @@ final class question_test extends \advanced_testcase {
 
     /**
      * Test get_correct_response method.
-     * @covers ::get_correct_response
+     * @covers \qtype_regexp_question::get_correct_response
      */
     public function test_get_correct_response(): void {
         $question = \test_question_maker::make_question('regexp');
@@ -132,7 +132,7 @@ final class question_test extends \advanced_testcase {
 
     /**
      * Test get_question_summary method.
-     * @covers ::get_question_summary
+     * @covers \qtype_regexp_question::get_question_summary
      */
     public function test_get_question_summary(): void {
         $question = \test_question_maker::make_question('regexp');
@@ -142,7 +142,7 @@ final class question_test extends \advanced_testcase {
 
     /**
      * Test summarise_response method.
-     * @covers ::summarise_response
+     * @covers \qtype_regexp_question::summarise_response
      */
     public function test_summarise_response(): void {
         $question = \test_question_maker::make_question('regexp');
@@ -152,7 +152,7 @@ final class question_test extends \advanced_testcase {
 
     /**
      * Test classify_response method.
-     * @covers ::classify_response
+     * @covers \qtype_regexp_question::classify_response
      */
     public function test_classify_response(): void {
         $question = \test_question_maker::make_question('regexp');

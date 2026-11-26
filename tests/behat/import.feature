@@ -14,10 +14,13 @@ Feature: Test importing regexp questions
     And the following "course enrolments" exist:
       | user    | course | role           |
       | teacher | C1     | editingteacher |
+    And the following "activities" exist:
+      | activity | name    | intro           | course | idnumber |
+      | qbank    | Qbank 1 | Question bank 1 | C1     | qbank1   |
 
   @javascript @_file_upload
   Scenario: import regexp question.
-    When I am on the "Course 1" "core_question > course question import" page logged in as teacher
+    When I am on the "Qbank 1" "core_question > question import" page logged in as teacher
     And I set the field "id_format_xml" to "1"
     And I upload "question/type/regexp/tests/fixtures/regexp_examples.xml" file to "Import" filemanager
     And I press "id_submitbutton"

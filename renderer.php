@@ -22,6 +22,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_regexp\local\helper;
+
 /**
  * Generates the output for regexp questions.
  *
@@ -39,12 +41,10 @@ class qtype_regexp_renderer extends qtype_renderer {
      * @return string HTML fragment.
      */
     public function formulation_and_controls(question_attempt $qa, question_display_options $options) {
-        global $CFG, $currentanswerwithhint;
-        require_once($CFG->dirroot.'/question/type/regexp/locallib.php');
         $question = $qa->get_question();
         $inputname = $qa->get_qt_field_name('answer');
         $ispreview = !isset($options->attempt);
-        $currentanswer = remove_blanks ($qa->get_last_qt_var('answer') );
+        $currentanswer = helper::remove_blanks($qa->get_last_qt_var('answer'));
         $response = $qa->get_last_qt_data();
         $laststep = $qa->get_reverse_step_iterator();
         $hintadded = false;
@@ -52,7 +52,7 @@ class qtype_regexp_renderer extends qtype_renderer {
             $hintadded = $step->has_behaviour_var('_helps') === true;
                 break;
         }
-        $closest = find_closest($question, $currentanswer, $correctresponse = false, $hintadded);
+        $closest = helper::find_closest($question, $currentanswer, false, $hintadded);
         $question->closest = $closest;
         // If regexpadaptive behaviours replace current student response with correct beginning.
         $currbehaviourname = get_class($qa->get_behaviour() );
@@ -67,6 +67,7 @@ class qtype_regexp_renderer extends qtype_renderer {
             'value' => $currentanswer,
             'id' => $inputname,
             'size' => 80,
+            'maxlength' => helper::MAX_RESPONSE_LENGTH,
             'class' => 'form-control d-inline',
         ];
 
@@ -167,8 +168,8 @@ class qtype_regexp_renderer extends qtype_renderer {
      */
     public function specific_feedback(question_attempt $qa) {
         $question = $qa->get_question();
-        $currentanswer = remove_blanks($qa->get_last_qt_var('answer') );
         $ispreview = false;
+        $hintadded = false;
         $completemessage = '';
         $closestcomplete = false;
         foreach ($qa->get_reverse_step_iterator() as $step) {
@@ -210,7 +211,9 @@ class qtype_regexp_renderer extends qtype_renderer {
                 }
             }
             // Student's response with corrections to be displayed in feedback div.
-            $f = '<div><span class="correctword">'.$closest[1].'<strong>'.$closest[4].'</strong></span> '.$closest[3].'</div>';
+            // Parts 1 and 4 are plain text and must be escaped; part 3 is HTML built (and escaped) by the helper.
+            $f = '<div><span class="correctword">' . s($closest[1]) . '<strong>' . s($closest[4]) . '</strong></span> ' .
+                $closest[3] . '</div>';
         }
 
         if ($answer && $closest[2] == 'complete') {
@@ -233,7 +236,7 @@ class qtype_regexp_renderer extends qtype_renderer {
     public function correct_response(question_attempt $qa) {
         $question = $qa->get_question();
         $displayresponses = '';
-        $alternateanswers = get_alternateanswers($question);
+        $alternateanswers = helper::get_alternateanswers($question);
         $bestcorrectanswer = $alternateanswers[1]['answers'][0];
 
         if (count($alternateanswers) == 1 ) { // No alternative answers besides the only "correct" answer.
@@ -246,9 +249,7 @@ class qtype_regexp_renderer extends qtype_renderer {
         // Teacher can always view alternate answers; student can only view if question is set to studentshowalternate.
         $canview = question_has_capability_on($question, 'view');
         if ($question->studentshowalternate || $canview) {
-            $displayresponses .= print_collapsible_region_start('expandalternateanswers', 'id'.
-                            $question->id, get_string('showhidealternate', 'qtype_regexp'),
-                            'showhidealternate', true, true);
+            $displayresponses .= $this->alternate_answers_region_start($question);
             foreach ($alternateanswers as $key => $alternateanswer) {
                 if ($key == 1) { // First (correct) Answer.
                     if (count($alternateanswers) > 1) {
@@ -262,8 +263,39 @@ class qtype_regexp_renderer extends qtype_renderer {
                     }
                 }
             }
-            $displayresponses .= print_collapsible_region_end(true);
+            $displayresponses .= $this->alternate_answers_region_end();
         }
         return $displayresponses;
+    }
+
+    /**
+     * Start of the collapsible region listing alternate answers.
+     *
+     * Uses core's collapsible region when available, otherwise a native details element,
+     * so that the renderer keeps working if the legacy weblib function is removed.
+     *
+     * @param question_definition $question
+     * @return string HTML fragment.
+     */
+    protected function alternate_answers_region_start($question): string {
+        $caption = get_string('showhidealternate', 'qtype_regexp');
+        if (function_exists('print_collapsible_region_start')) {
+            return print_collapsible_region_start('expandalternateanswers', 'id' . $question->id,
+                $caption, 'showhidealternate', true, true);
+        }
+        return html_writer::start_tag('details', ['class' => 'expandalternateanswers', 'id' => 'id' . $question->id]) .
+            html_writer::tag('summary', $caption);
+    }
+
+    /**
+     * End of the collapsible region listing alternate answers.
+     *
+     * @return string HTML fragment.
+     */
+    protected function alternate_answers_region_end(): string {
+        if (function_exists('print_collapsible_region_end')) {
+            return print_collapsible_region_end(true);
+        }
+        return html_writer::end_tag('details');
     }
 }
