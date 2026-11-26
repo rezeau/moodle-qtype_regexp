@@ -22,6 +22,8 @@
 
  */
 
+use qtype_regexp\local\helper;
+
 /**
  * Editing form for the regexp question type
  * @copyright  2011 Joseph REZEAU
@@ -76,9 +78,7 @@ class qtype_regexp_edit_form extends question_edit_form {
      * @param object $mform the form being built.
      */
     protected function definition_inner($mform) {
-        global $CFG, $OUTPUT, $SESSION;
-
-        require_once($CFG->dirroot.'/question/type/regexp/locallib.php');
+        global $SESSION;
 
         $this->showalternate = false;
         if ("" != optional_param('showalternate', '', PARAM_RAW)) {
@@ -88,7 +88,8 @@ class qtype_regexp_edit_form extends question_edit_form {
             $this->studentshowalternate = optional_param('studentshowalternate', '', PARAM_NOTAGS);
             $this->fraction = optional_param_array('fraction', '', PARAM_RAW);
             $this->currentanswers = optional_param_array('answer', '', PARAM_NOTAGS);
-            $feedback = data_submitted()->feedback;
+            $submitted = data_submitted();
+            $feedback = ($submitted && isset($submitted->feedback)) ? $submitted->feedback : [];
             // We only need to get the feedback text, for validation purposes when showalternate is requested.
             foreach ($feedback as $key => $fb) {
                 $this->feedback[$key]['text'] = clean_param($fb['text'], PARAM_NOTAGS);
@@ -106,7 +107,6 @@ class qtype_regexp_edit_form extends question_edit_form {
         $mform->addElement('select', 'usecase', get_string('casesensitive', 'qtype_regexp'), $menu);
 
         // Display all correct alternate answers to student on review page :: yes / no.
-        $menu = [get_string('no'), get_string('yes')];
         $menu = [get_string('no'), get_string('yes')];
         $mform->addElement('select', 'studentshowalternate', get_string('studentshowalternate', 'qtype_regexp'), $menu);
         $mform->addHelpButton('studentshowalternate', 'studentshowalternate', 'qtype_regexp');
@@ -160,7 +160,7 @@ class qtype_regexp_edit_form extends question_edit_form {
                 if (isset($SESSION->qtype_regexp_question->alternateanswers[$this->questionid])) {
                     unset($SESSION->qtype_regexp_question->alternateanswers[$this->questionid]);
                 }
-                $alternateanswers = get_alternateanswers($qu);
+                $alternateanswers = helper::get_alternateanswers($qu);
                 $mform->addElement('html', '<div class="alternateanswers">');
                 $alternatelist = '';
                 foreach ($alternateanswers as $key => $alternateanswer) {
@@ -230,9 +230,6 @@ class qtype_regexp_edit_form extends question_edit_form {
      * @return boolean
      */
     public function validation($data, $files) {
-        global $CFG;
-
-        require_once($CFG->dirroot.'/question/type/regexp/locallib.php');
         // Starting with Moodle 4 if we are calculating alternate answers we cannot use parent:validation.
         if ($this->showalternate) {
             $errors = [];
@@ -254,7 +251,7 @@ class qtype_regexp_edit_form extends question_edit_form {
 
                 // We do not check parenthesis and square brackets in Answer 1 (correct answer).
                 if ($key > 0) {
-                    $parenserror = check_permutations($trimmedanswer);
+                    $parenserror = helper::check_permutations($trimmedanswer);
                     if ($parenserror) {
                         $errors["answeroptions[$key]"] = $parenserror.'<br />';
                     }
@@ -262,7 +259,7 @@ class qtype_regexp_edit_form extends question_edit_form {
                     for ($i = 0; $i < strlen($trimmedanswer); $i++) {
                         $markedline .= ' ';
                     }
-                    $parenserror = check_my_parens($trimmedanswer, $markedline);
+                    $parenserror = helper::check_my_parens($trimmedanswer, $markedline);
                     if ($parenserror) {
                         if (empty($errors["answeroptions[$key]"])) {
                             $errors["answeroptions[$key]"] = get_string("regexperrorparen", "qtype_regexp").'<br />';
@@ -273,7 +270,7 @@ class qtype_regexp_edit_form extends question_edit_form {
                     }
                     // We do not test unescaped metacharacters in Answers expressions for incorrect responses (grade = None).
                     if ($data['fraction'][$key] > 0) {
-                        $metacharserror = check_unescaped_metachars($trimmedanswer, $markedline);
+                        $metacharserror = helper::check_unescaped_metachars($trimmedanswer, $markedline);
                         if ($metacharserror) {
                             $errormessage = get_string("illegalcharacters", "qtype_regexp", $illegalmetacharacters);
                             if (empty($errors["answeroptions[$key]"])) {
@@ -284,16 +281,16 @@ class qtype_regexp_edit_form extends question_edit_form {
                         }
                     }
                     if ($metacharserror || $parenserror) {
-                        $answerstringchunks = splitstring ($trimmedanswer);
+                        $answerstringchunks = helper::splitstring($trimmedanswer);
                         $nbchunks = count($answerstringchunks);
                         $errors["answeroptions[$key]"] .= '<pre class="displayvalidationerrors">';
                         if ($metacharserror) {
-                            $illegalcharschunks = splitstring ($metacharserror);
+                            $illegalcharschunks = helper::splitstring($metacharserror);
                             for ($i = 0; $i < $nbchunks; $i++) {
                                 $errors["answeroptions[$key]"] .= '<br />'.$answerstringchunks[$i].'<br />'.$illegalcharschunks[$i];
                             }
                         } else if ($parenserror) {
-                            $illegalcharschunks = splitstring ($parenserror);
+                            $illegalcharschunks = helper::splitstring($parenserror);
                             for ($i = 0; $i < $nbchunks; $i++) {
                                 $errors["answeroptions[$key]"] .= '<br />'.$answerstringchunks[$i].'<br />'.$illegalcharschunks[$i];
                             }

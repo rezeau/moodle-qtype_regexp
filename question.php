@@ -22,6 +22,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_regexp\local\helper;
+
 /**
  * Represents a regexp question.
  *
@@ -84,11 +86,9 @@ class qtype_regexp_question extends question_graded_by_strategy
      * @param array $response
      */
     public function summarise_response_withhelp(array $response) {
-        global $CFG;
-        require_once($CFG->dirroot.'/question/type/regexp/locallib.php');
         if (isset($response['answer'])) {
             $answer = $response['answer'];
-            $closest = find_closest($this, $currentanswer = $answer, $correctresponse = false, $hintadded = true);
+            $closest = helper::find_closest($this, $answer, false, true);
             return $answer.' => '.$closest[0];
         } else {
             return null;
@@ -101,7 +101,18 @@ class qtype_regexp_question extends question_graded_by_strategy
      */
     public function is_complete_response(array $response) {
         return array_key_exists('answer', $response) &&
-                ($response['answer'] || $response['answer'] === '0');
+                ($response['answer'] || $response['answer'] === '0') &&
+                !$this->is_response_too_long($response);
+    }
+
+    /**
+     * Whether the response is longer than the plugin is prepared to analyse.
+     * @param array $response
+     * @return bool
+     */
+    protected function is_response_too_long(array $response): bool {
+        return isset($response['answer']) &&
+                core_text::strlen($response['answer']) > helper::MAX_RESPONSE_LENGTH;
     }
 
     /**
@@ -111,6 +122,9 @@ class qtype_regexp_question extends question_graded_by_strategy
     public function get_validation_error(array $response) {
         if ($this->is_gradable_response($response)) {
             return '';
+        }
+        if ($this->is_response_too_long($response)) {
+            return get_string('answertoolong', 'qtype_regexp', helper::MAX_RESPONSE_LENGTH);
         }
         return get_string('pleaseenterananswer', 'qtype_regexp');
     }
@@ -139,9 +153,9 @@ class qtype_regexp_question extends question_graded_by_strategy
      * @return boolean
      */
     public function compare_response_with_answer(array $response, question_answer $answer) {
-        global $CFG, $currentanswerwithhint;
-        require_once($CFG->dirroot.'/question/type/regexp/locallib.php');
-        $response['answer'] = remove_blanks ($response['answer']);
+        // The regexp question behaviours may set this global to the response completed by a hint.
+        global $currentanswerwithhint;
+        $response['answer'] = helper::remove_blanks($response['answer'] ?? '');
         if ($currentanswerwithhint) {
             $response['answer'] = $currentanswerwithhint;
         }
@@ -164,10 +178,10 @@ class qtype_regexp_question extends question_graded_by_strategy
             break;
         }
         // If this is Answer 1 then return; do not try to match.
-        if ($key == $answer->id) {
-            return;
+        if (!isset($key) || $key == $answer->id) {
+            return false;
         }
-        $answer->answer = has_permutations($answer->answer); // JR added permutations OCT 2012.
+        $answer->answer = helper::has_permutations($answer->answer); // JR added permutations OCT 2012.
         return self::compare_string_with_wildcard(
                 $response['answer'], $answer->answer, $answer->fraction, !$this->usecase);
     }
@@ -183,7 +197,7 @@ class qtype_regexp_question extends question_graded_by_strategy
     public static function compare_string_with_wildcard($string, $pattern, $grade, $ignorecase) {
         // To avoid PHP warnings when using REGEXP inside a multianswer question.
         if ($string == '') {
-            return;
+            return false;
         }
         if (substr($pattern, 0, 2) != '--') {
             // Answers with a positive grade must be anchored for strict match.
@@ -288,7 +302,7 @@ class qtype_regexp_question extends question_graded_by_strategy
      * @return question_behaviour the new behaviour object.
      */
     public function make_behaviour(question_attempt $qa, $preferredbehaviour) {
-        GLOBAL $CFG;
+        global $CFG;
         // Check that regexpadaptivewithhelp behaviour has been installed
         // if not installed, then the regexp questions will follow the "standard" behaviours
         // and Help button will not be available.

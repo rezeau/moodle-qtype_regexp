@@ -18,7 +18,7 @@
  * Mobile output class for question type regexp.
  *
  * @package qtype_regexp
- * @copyright 2018 Joseph R�zeau
+ * @copyright 2018 Joseph Rézeau
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -26,7 +26,7 @@ namespace qtype_regexp\output;
 
 /**
  * Mobile output class for question type regexp.
- * @copyright 2018 Joseph R�zeau
+ * @copyright 2018 Joseph Rézeau
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class mobile {

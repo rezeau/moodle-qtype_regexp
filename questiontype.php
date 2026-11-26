@@ -26,6 +26,10 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->libdir . '/questionlib.php');
 require_once($CFG->dirroot . '/question/engine/lib.php');
 require_once($CFG->dirroot . '/question/type/regexp/question.php');
+// Legacy global functions, still used by the regexp question behaviours.
+require_once($CFG->dirroot . '/question/type/regexp/locallib.php');
+
+use qtype_regexp\local\helper;
 
 /**
  * The question type class for the regexp question type.
@@ -72,8 +76,7 @@ class qtype_regexp extends question_type {
      * @return object
      */
     public function save_question_options($question) {
-        global $DB, $SESSION, $CFG;
-        require_once($CFG->dirroot.'/question/type/regexp/locallib.php');
+        global $DB, $SESSION;
         $result = new stdClass;
 
         $context = $question->context;
@@ -101,7 +104,7 @@ class qtype_regexp extends question_type {
                 $answer->id = $DB->insert_record('question_answers', $answer);
             }
             // JR august 2012 remove any superfluous blanks in expressions before saving.
-            $answer->answer = remove_blanks($answerdata);
+            $answer->answer = helper::remove_blanks($answerdata);
             // Set grade for Answer 1 to 1 (100%).
             if ($key === 0) {
                 $question->fraction[$key] = 1;
@@ -211,7 +214,7 @@ class qtype_regexp extends question_type {
             $percent = 100 * $answer->fraction;
             $expout .= "    <answer fraction=\"$percent\">\n";
             $expout .= $format->writetext($answer->answer, 3, false);
-            $expout .= "      <feedback format=\"html\">\n";
+            $expout .= '      <feedback format="' . $format->get_format($answer->feedbackformat) . "\">\n";
             $expout .= $format->writetext($answer->feedback, 4, false);
             $expout .= "      </feedback>\n";
             $expout .= "    </answer>\n";
@@ -236,16 +239,9 @@ class qtype_regexp extends question_type {
 
             // Header parts particular to regexp.
             $qo->qtype = "regexp";
-            $qo->usehint = 0;
-
-            // Get usehint.
-            $qo->usehint = $format->getpath($data, ['#', 'usehint', 0, '#'], $qo->usehint );
-            // Get usecase.
-            $qo->usecase = $format->getpath($data, ['#', 'usecase', 0, '#'], $qo->usecase );
-            // Get studentshowalternate.
-            $qo->studentshowalternate = new stdClass;
-            $qo->studentshowalternate = $format->getpath($data, ['#', 'studentshowalternate', 0, '#'],
-                            $qo->studentshowalternate );
+            $qo->usehint = $format->getpath($data, ['#', 'usehint', 0, '#'], 0);
+            $qo->usecase = $format->getpath($data, ['#', 'usecase', 0, '#'], 0);
+            $qo->studentshowalternate = $format->getpath($data, ['#', 'studentshowalternate', 0, '#'], 0);
 
             // Run through the answers.
             $answers = $data['#']['answer'];

@@ -18,16 +18,11 @@
  * Mobile plugin.
  *
  * @package qtype_regexp
- * @copyright 2018 Joseph Rézeau
+ * @copyright 2018 Joseph RÃ©zeau
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
-
-if (defined('CLI_SCRIPT') === false) {
-    // To enable moodle mobile test site to upload my css files.
-    header('Access-Control-Allow-Origin: *');
-}
 
 $addons = [
     "qtype_regexp" => [
