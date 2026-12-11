@@ -55,14 +55,20 @@ class qtype_regexp_test_helper extends question_test_helper {
             13 => new question_answer(13, "it's blue, white and red", 1.0, 'The best answer.', FORMAT_HTML),
             14 => new question_answer(14, "(it('s| is) |they are )?blue, white, red", 0.8, 'An acceptable answer.', FORMAT_HTML),
             15 => new question_answer(
-                15, 
-                '--.*(blue|red|white).*', 
+                15,
+                '--.*(blue|red|white).*',
                 0.0,
-                'You have not even found one of the colors of the French flag!', FORMAT_HTML
+                'You have not even found one of the colors of the French flag!',
+                FORMAT_HTML
             ),
             16 => new question_answer(16, '--.*blue.*', 0.0, 'Missing blue!', FORMAT_HTML),
-            17 => new question_answer(17, '--.*(&&blue&&red&&white).*', 0.0,
-                'You have not found <em>all</em> the colors of the French flag!', FORMAT_HTML),
+            17 => new question_answer(
+                17,
+                '--.*(&&blue&&red&&white).*',
+                0.0,
+                'You have not found <em>all</em> the colors of the French flag!',
+                FORMAT_HTML
+            ),
             18 => new question_answer(18, '.*', 0.0, 'No, no, no! Try again', FORMAT_HTML),
         ];
         $rx->qtype = question_bank::get_qtype('regexp');
@@ -91,11 +97,21 @@ class qtype_regexp_test_helper extends question_test_helper {
         $qdata->options->answers = [
             13 => new question_answer(13, "it's blue, white and red", 1.0, 'The best answer.', FORMAT_HTML),
             14 => new question_answer(14, "(it('s| is) |they are )?blue, white, red", 0.8, 'An acceptable answer.', FORMAT_HTML),
-            15 => new question_answer(15, '--.*(blue|red|white).*', 0.0,
-                'You have not even found one of the colors of the French flag!', FORMAT_HTML),
+            15 => new question_answer(
+                15,
+                '--.*(blue|red|white).*',
+                0.0,
+                'You have not even found one of the colors of the French flag!',
+                FORMAT_HTML
+            ),
             16 => new question_answer(16, '--.*blue.*', 0.0, 'Missing blue!', FORMAT_HTML),
-            17 => new question_answer(17, '--.*(&&blue&&red&&white).*', 0.0,
-                'You have not found <em>all</em> the colors of the French flag!', FORMAT_HTML),
+            17 => new question_answer(
+                17,
+                '--.*(&&blue&&red&&white).*',
+                0.0,
+                'You have not found <em>all</em> the colors of the French flag!',
+                FORMAT_HTML
+            ),
             18 => new question_answer(18, '.*', 0.0, 'No, no, no! Try again', FORMAT_HTML),
         ];
 
@@ -150,8 +166,13 @@ class qtype_regexp_test_helper extends question_test_helper {
         $rx->penalty = 0.1;
         $rx->answers = [
             13 => new question_answer(13, "it's blue, white and red", 1.0, 'The best answer.', FORMAT_HTML),
-            14 => new question_answer(14, "(it('s| is) |they are )?blue, white, red", 0.8,
-                'An acceptable answer.', FORMAT_HTML),
+            14 => new question_answer(
+                14,
+                "(it('s| is) |they are )?blue, white, red",
+                0.8,
+                'An acceptable answer.',
+                FORMAT_HTML
+            ),
             15 => new question_answer(15, '--.*blue.*', 0.0, 'Missing blue!', FORMAT_HTML),
             16 => new question_answer(16, '.*', 0.0, 'No, no, no! Try again', FORMAT_HTML),
         ];
@@ -239,8 +260,13 @@ class qtype_regexp_test_helper extends question_test_helper {
         $rx->penalty = 0.2;
         $rx->answers = [
             13 => new question_answer(13, "it's blue, white and red", 1.0, 'The best answer.', FORMAT_HTML),
-            14 => new question_answer(14, "(it('s| is) |they are )?blue, white, red", 0.8,
-                'An acceptable answer.', FORMAT_HTML),
+            14 => new question_answer(
+                14,
+                "(it('s| is) |they are )?blue, white, red",
+                0.8,
+                'An acceptable answer.',
+                FORMAT_HTML
+            ),
             15 => new question_answer(15, '--.*blue.*', 0.0, 'Missing blue!', FORMAT_HTML),
             16 => new question_answer(16, '.*', 0.0, 'No, no, no! Try again', FORMAT_HTML),
         ];
@@ -271,8 +297,13 @@ class qtype_regexp_test_helper extends question_test_helper {
         $qdata->options->penalty = 0.2;
         $qdata->options->answers = [
             13 => new question_answer(13, "it's blue, white and red", 1.0, 'The best answer.', FORMAT_HTML),
-            14 => new question_answer(14, "(it('s| is) |they are )?blue, white, red", 0.8,
-                'An acceptable answer.', FORMAT_HTML),
+            14 => new question_answer(
+                14,
+                "(it('s| is) |they are )?blue, white, red",
+                0.8,
+                'An acceptable answer.',
+                FORMAT_HTML
+            ),
             15 => new question_answer(15, '--.*blue.*', 0.0, 'Missing blue!', FORMAT_HTML),
             16 => new question_answer(16, '.*', 0.0, 'No, no, no! Try again.', FORMAT_HTML),
         ];
@@ -367,7 +398,7 @@ class qtype_regexp_test_helper extends question_test_helper {
         $form = new stdClass();
 
         $form->name = 'Regular expression short answer question';
-        $form->questiontext = ['text' => 'Name an animal whose name consists of 3 letters'.
+        $form->questiontext = ['text' => 'Name an animal whose name consists of 3 letters' .
             ' and the middle letter is the vowel "a": _____', 'format' => FORMAT_HTML];
         $form->defaultmark = 1.0;
         $form->generalfeedback = ['text' => 'General feedback: OK.', 'format' => FORMAT_HTML];
@@ -383,5 +414,4 @@ class qtype_regexp_test_helper extends question_test_helper {
 
         return $form;
     }
-
 }
