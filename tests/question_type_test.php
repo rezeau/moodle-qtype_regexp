@@ -143,5 +143,4 @@ final class question_type_test extends \advanced_testcase {
             }
         }
     }
-
 }
