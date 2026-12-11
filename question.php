@@ -30,9 +30,7 @@ use qtype_regexp\local\helper;
  * @copyright  2009 The Open University
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class qtype_regexp_question extends question_graded_by_strategy
-        implements question_response_answer_comparer {
-
+class qtype_regexp_question extends question_graded_by_strategy implements question_response_answer_comparer {
     /** @var bool whether answers should be graded case-sensitively. */
     public $usecase;
 
@@ -89,7 +87,7 @@ class qtype_regexp_question extends question_graded_by_strategy
         if (isset($response['answer'])) {
             $answer = $response['answer'];
             $closest = helper::find_closest($this, $answer, false, true);
-            return $answer.' => '.$closest[0];
+            return $answer . ' => ' . $closest[0];
         } else {
             return null;
         }
@@ -182,8 +180,7 @@ class qtype_regexp_question extends question_graded_by_strategy
             return false;
         }
         $answer->answer = helper::has_permutations($answer->answer); // JR added permutations OCT 2012.
-        return self::compare_string_with_wildcard(
-                $response['answer'], $answer->answer, $answer->fraction, !$this->usecase);
+        return self::compare_string_with_wildcard($response['answer'], $answer->answer, $answer->fraction, !$this->usecase);
     }
 
     /**
@@ -205,7 +202,7 @@ class qtype_regexp_question extends question_graded_by_strategy
             if ($grade > 0) {
                 $regexp = '/^' . $pattern . '$/';
             } else {
-                $regexp = '/' . $pattern. '/';
+                $regexp = '/' . $pattern . '/';
             }
             $regexp .= 'u'; // For potential utf-8 characters.
             // Make the match insensitive if requested to.
@@ -237,8 +234,8 @@ class qtype_regexp_question extends question_graded_by_strategy
                 $finish = substr($response1 , $closeparenpos);
                 $missingstrings = explode ('&&', $strmissingstrings);
                 foreach ($missingstrings as $missingstring) {
-                    $missingstring = $start.$missingstring.$finish;
-                    if (preg_match('/'.$missingstring.'/'.$ignorecase, $response0) == 0 ) {
+                    $missingstring = $start . $missingstring . $finish;
+                    if (preg_match('/' . $missingstring . '/' . $ignorecase, $response0) == 0 ) {
                         return true;
                     }
                 }
@@ -264,8 +261,7 @@ class qtype_regexp_question extends question_graded_by_strategy
      * @param bool $forcedownload whether the user must be forced to download the file.
      * @return bool true if the user can access this file.
      */
-    public function check_file_access($qa, $options, $component, $filearea,
-            $args, $forcedownload) {
+    public function check_file_access($qa, $options, $component, $filearea, $args, $forcedownload) {
         if ($component == 'question' && $filearea == 'answerfeedback') {
             $currentanswer = $qa->get_last_qt_var('answer');
             $answer = $this->get_matching_answer(['answer' => $currentanswer]);
@@ -310,11 +306,10 @@ class qtype_regexp_question extends question_graded_by_strategy
         // see plugin->dependencies in version.php file.
         // Only use the regexpadaptivewithhelp behaviour is question uses hint.
         if ($this->usehint) {
-            if ($preferredbehaviour == 'adaptive' && file_exists($CFG->dirroot.'/question/behaviour/regexpadaptivewithhelp/')) {
+            if ($preferredbehaviour == 'adaptive' && file_exists($CFG->dirroot . '/question/behaviour/regexpadaptivewithhelp/')) {
                 return question_engine::make_behaviour('regexpadaptivewithhelp', $qa, $preferredbehaviour);
             }
-            if ($preferredbehaviour == 'adaptivenopenalty' &&
-                            file_exists($CFG->dirroot.'/question/behaviour/regexpadaptivewithhelpnopenalty/')) {
+            if ($preferredbehaviour == 'adaptivenopenalty' && file_exists($CFG->dirroot.'/question/behaviour/regexpadaptivewithhelpnopenalty/')) {
                 return question_engine::make_behaviour('regexpadaptivewithhelpnopenalty', $qa, $preferredbehaviour);
             }
         }
