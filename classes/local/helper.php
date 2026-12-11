@@ -29,7 +29,6 @@ use core_text;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class helper {
-
     /** @var int Longest response (in characters) that is analysed for feedback and hints. */
     const MAX_RESPONSE_LENGTH = 1000;
 
@@ -53,7 +52,7 @@ class helper {
 
         // Change [a-c] to [abc] NOTE: ^ metacharacter is not processed inside [].
         $pattern = '/\\[\w-\w\\]/';     // Find [a-c] in $myregexp.
-        while (preg_match($pattern, $myregexp, $matches, PREG_OFFSET_CAPTURE) ) {
+        while (preg_match($pattern, $myregexp, $matches, PREG_OFFSET_CAPTURE)) {
             $result = $matches[0][0];
             $offset = $matches[0][1];
             $stringleft = substr($myregexp, 0, $offset + 1);
@@ -64,8 +63,7 @@ class helper {
             for ($c = strrpos($charlist, $c1); $c < strrpos($charlist, $c3) + 1; $c++) {
                 $rs .= $charlist[$c];
             }
-            $myregexp = $stringleft.$rs.$stringright;
-
+            $myregexp = $stringleft . $rs . $stringright;
         }
         // Provisionally replace existing escaped [] before processing the change [abc] to (a|b|c) JR 11-9-2007.
         // See Oleg http://moodle.org/mod/forum/discuss.php?d=38542&parent=354095.
@@ -76,29 +74,29 @@ class helper {
         // Replace \[ with Unicode Character 'LEFT WHITE SQUARE BRACKET' (U+301A).
         $replacement = '〚';
         $count = 0;
-        $myregexp = preg_replace ($pattern, $replacement, $myregexp, -1, $count);
+        $myregexp = preg_replace($pattern, $replacement, $myregexp, -1, $count);
 
         $pattern = '/\\\\\]/';
         // Replace \] with Unicode Character 'RIGHT WHITE SQUARE BRACKET' (U+301B).
         $replacement = '〛';
-        $myregexp = preg_replace ($pattern, $replacement, $myregexp, -1, $count);
+        $myregexp = preg_replace($pattern, $replacement, $myregexp, -1, $count);
 
         // Halloween 2018 version: added similar treatment for excaped parentheses.
         $pattern = '/\\\\\(/';
         // Replace \( with Unicode Character 'FULLWIDTH LEFT PARENTHESIS' (U+FF08).
         $replacement = '（';
         $count = 0;
-        $myregexp = preg_replace ($pattern, $replacement, $myregexp, -1, $count);
+        $myregexp = preg_replace($pattern, $replacement, $myregexp, -1, $count);
 
         $pattern = '/\\\\\)/';
         // Replace \) with Unicode Character 'FULLWIDTH RIGHT PARENTHESIS' (U+FF09).
         $replacement = '）';
-        $myregexp = preg_replace ($pattern, $replacement, $myregexp, -1, $count);
+        $myregexp = preg_replace($pattern, $replacement, $myregexp, -1, $count);
 
         // Change [abc] to (a|b|c).
         $pattern = '/\[.*?\]/';     // Find [abc] in $myregexp.
         // Added core_text to deal with utf8 accents etc.
-        while (preg_match($pattern, $myregexp, $matches, PREG_OFFSET_CAPTURE) ) {
+        while (preg_match($pattern, $myregexp, $matches, PREG_OFFSET_CAPTURE)) {
             $result = $matches[0][0];
             // Fixed utf8 problem in lengths.
             $offset = core_text::strlen(substr($myregexp, 0, $matches[0][1]));
@@ -108,21 +106,21 @@ class helper {
             $r = '';
             $l = core_text::strlen($rs);
             for ($i = 0; $i < $l; $i++) {
-                $r .= core_text::substr($rs, $i, 1).'|';
+                $r .= core_text::substr($rs, $i, 1) . '|';
             }
-            $rs = '('.core_text::substr($r, 0, core_text::strlen($r) - 1).')';
-            $myregexp = $stringleft.$rs.$stringright;
+            $rs = '(' . core_text::substr($r, 0, core_text::strlen($r) - 1) . ')';
+            $myregexp = $stringleft . $rs . $stringright;
         }
 
         // We can now safely restore the previously replaced escaped square brakets.
         $pattern = '/〚/';
         $replacement = '\[';
         $count = 0;
-        $myregexp = preg_replace ($pattern, $replacement, $myregexp, -1, $count);
+        $myregexp = preg_replace($pattern, $replacement, $myregexp, -1, $count);
 
         $pattern = '/〛/';
         $replacement = '\]';
-        $myregexp = preg_replace ($pattern, $replacement, $myregexp, -1, $count);
+        $myregexp = preg_replace($pattern, $replacement, $myregexp, -1, $count);
 
         // Process ? in regexp (zero or one occurrence of preceding char).
         while (strpos($myregexp, '?')) {
@@ -132,29 +130,29 @@ class helper {
             // If \? -> escaped ?, treat as literal char (replace with ¬ char temporarily).
             // This ¬ char chosen because non-alphanumeric & rarely used...
             if ($c0 == '\\') {
-                $myregexp = substr($myregexp, 0, $c1 - 1 ) .'¬' .substr($myregexp, $c1 + 1);
+                $myregexp = substr($myregexp, 0, $c1 - 1) . '¬' . substr($myregexp, $c1 + 1);
                 continue;
             }
             // If )? -> meta ? action upon parens (), replace with ¤ char temporarily.
             // This ¤ char chosen because non-alphanumeric & rarely used...
             if ($c0 == ')') {
-                $myregexp = substr( $myregexp, 0, $c1 - 1 ) .'¤' .substr($myregexp, $c1 + 1);
+                $myregexp = substr($myregexp, 0, $c1 - 1) . '¤' . substr($myregexp, $c1 + 1);
                 continue;
             }
             // If ? metacharacter acts upon an escaped char, put it in $c2.
             if ($myregexp[$c1 - 2] == '\\') {
-                $c0 = '\\'.$c0;
+                $c0 = '\\' . $c0;
             }
-            $c2 = '('.$c0.'|)';
-            $myregexp = str_replace($c0.'?', $c2, $myregexp);
+            $c2 = '(' . $c0 . '|)';
+            $myregexp = str_replace($c0 . '?', $c2, $myregexp);
         }
         // Replaces possible temporary ¬ char with escaped question mark.
-        if (strpos( $myregexp, '¬') != - 1) {
+        if (strpos($myregexp, '¬') != - 1) {
             $myregexp = str_replace('¬', '\?', $myregexp);
             self::$regexporiginal = $myregexp;
         }
         // Replaces possible temporary ¤ char with escaped question mark.
-        if (strpos( $myregexp, '¤') != - 1) {
+        if (strpos($myregexp, '¤') != - 1) {
             $myregexp = str_replace('¤', ')?', $myregexp);
         }
 
@@ -171,12 +169,15 @@ class helper {
             // . = %2e    ; + = %2b ; * = %2a
             // Add any others as needed & modify below accordingly.
             switch ($s2) {
-                case '.' : $s2 = '%2e';
-                break;
-                case '+' : $s2 = '%2b';
-                break;
-                case '*' : $s2 = '%2a';
-                break;
+                case '.':
+                    $s2 = '%2e';
+                    break;
+                case '+':
+                    $s2 = '%2b';
+                    break;
+                case '*':
+                    $s2 = '%2a';
+                    break;
             }
             $myregexp = str_replace($s1, $s2, $myregexp);
         }
@@ -186,7 +187,7 @@ class helper {
             $myregexp = substr($myregexp, 1);
         }
         if (strpos($myregexp, '$') == strlen($myregexp) - 1) {
-            $myregexp = substr( $myregexp, 0, strlen($myregexp) - 1);
+            $myregexp = substr($myregexp, 0, strlen($myregexp) - 1);
         }
 
         $mynewregexp = self::find_nested_ors($myregexp);     // Check $myregexp for nested parentheses.
@@ -197,7 +198,7 @@ class helper {
         $result = self::find_ors($myregexp);     // Expand parenthesis contents.
 
         // We can now restore any previously replaced escaped parentheses.
-        if ( !is_array($result) ) {
+        if (!is_array($result)) {
             $results[0] = $result;
         } else {
             $results = $result;
@@ -218,7 +219,11 @@ class helper {
      *
      */
     public static function is_nested_ors($mystring) {
-        $orsstart = 0; $orsend = 0; $isnested = false; $parens = 0; $result = '';
+        $orsstart = 0;
+        $orsend = 0;
+        $isnested = false;
+        $parens = 0;
+        $result = '';
         for ($i = 0; $i < strlen($mystring); $i++) {
             switch ($mystring[$i]) {
                 case '(':
@@ -244,7 +249,7 @@ class helper {
         }
 
         if ($isnested == true) {
-            $result = substr( $mystring, $orsstart, $orsend - $orsstart);
+            $result = substr($mystring, $orsstart, $orsend - $orsstart);
             return $result;
         }
 
@@ -264,7 +269,7 @@ class helper {
                 $thisresult = $matches[$i][0];
                 $leftchar = $thisresult[0];
                 $rightchar = $thisresult[strlen($thisresult) - 1];
-                $outerchars = $leftchar .$rightchar;
+                $outerchars = $leftchar . $rightchar;
                 if ($outerchars !== '()') {
                     $finalresult = $thisresult;
                     break;
@@ -288,7 +293,7 @@ class helper {
             while ($myparent = self::is_parents($nestedors)) {
                 $leftchar = $nestedors[strpos($nestedors, $myparent) - 1];
                 $rightchar = $nestedors[strpos($nestedors, $myparent) + strlen($myparent)];
-                $outerchars = $leftchar.$rightchar;
+                $outerchars = $leftchar . $rightchar;
                 // Fixed DECEMBER 2018.
                 $leftpar = '';
                 $rightpar = '';
@@ -305,16 +310,16 @@ class helper {
                     case '|(':
                     case ')|':
                     case '|)':
-                        $leftpar = '('; $rightpar = ')';
+                        $leftpar = '(';
+                        $rightpar = ')';
                         break;
                     default:
                         break;
                 }
                 $t1 = self::find_ors($myparent);
                 $t = implode('|', $t1);
-                $myresult = $leftpar.$t.$rightpar;
-                $nestedors = str_replace( $myparent, $myresult, $nestedors);
-
+                $myresult = $leftpar . $t . $rightpar;
+                $nestedors = str_replace($myparent, $myresult, $nestedors);
             }
             // Detect sequence of ((*|*)|(*|*)) within parentheses or |) or (| and remove all INSIDE parentheses.
             $pattern = '/(\\(|\\|)\\([^(|)]*\\|[^(|)]*\\)(\\|\\([^(|)]*\\|[^(|)]*\\))*(\\)|\\|)/';
@@ -324,12 +329,12 @@ class helper {
                 $rightchar = $plainors[strlen($plainors) - 1];
                 // Remove leading & trailing chars.
                 $plainors2 = substr($plainors, 1, strlen($plainors) - 2);
-                $plainors2 = str_replace(  '(',  '', $plainors2);
-                $plainors2 = str_replace(  ')',  '', $plainors2);
-                $plainors2 = $leftchar .$plainors2 .$rightchar;
-                $nestedors = str_replace(  $plainors,  $plainors2, $nestedors);
+                $plainors2 = str_replace('(', '', $plainors2);
+                $plainors2 = str_replace(')', '', $plainors2);
+                $plainors2 = $leftchar . $plainors2 . $rightchar;
+                $nestedors = str_replace($plainors, $plainors2, $nestedors);
                 if (self::is_parents($nestedors)) {
-                    $myregexp = str_replace( $nestedorsoriginal, $nestedors, $myregexp);
+                    $myregexp = str_replace($nestedorsoriginal, $nestedors, $myregexp);
                     continue;
                 }
             }
@@ -340,11 +345,11 @@ class helper {
                 $parensseq = $matches[0][0];
                 $myresult = self::find_ors($parensseq);
                 $myresult = implode('|', $myresult);
-                $nestedors = str_replace( $parensseq, $myresult, $nestedors);
+                $nestedors = str_replace($parensseq, $myresult, $nestedors);
             }
             // Test if we have reached the singleOrs stage.
             if (self::is_parents($nestedors) != null) {
-                $myregexp = str_replace( $nestedorsoriginal, $nestedors, $myregexp);
+                $myregexp = str_replace($nestedorsoriginal, $nestedors, $myregexp);
                 continue;
             }
             // No parents left in $nestedors, ...
@@ -362,15 +367,13 @@ class helper {
                 $r = preg_match($patternsingleors, $nestedors, $matches, PREG_OFFSET_CAPTURE);
                 $singleparens = $matches[0][0];
                 $myresult = substr($singleparens, 1, strlen($singleparens) - 2);
-                $nestedors = str_replace( $singleparens, $myresult, $nestedors);
+                $nestedors = str_replace($singleparens, $myresult, $nestedors);
                 if (self::is_parents($nestedors) != null) {
-                    $myregexp = str_replace( $nestedorsoriginal, $nestedors, $myregexp);
+                    $myregexp = str_replace($nestedorsoriginal, $nestedors, $myregexp);
                     continue;
                 }
-
             }
-            $myregexp = str_replace( $nestedorsoriginal, $nestedors, $myregexp);
-
+            $myregexp = str_replace($nestedorsoriginal, $nestedors, $myregexp);
         }
         return $myregexp;
     }
@@ -384,10 +387,10 @@ class helper {
         // Add extra space between consecutive parentheses (that extra space will be removed later on).
         $pattern = '/\\(.*?\\|.*?\\)/';
         while (strpos($mystring, ')(')) {
-            $mystring = str_replace( ')(', ')µ(', $mystring);
+            $mystring = str_replace(')(', ')µ(', $mystring);
         }
         if (strpos($mystring, ')(')) {
-            $mystring = str_replace( ')(', ')£(', $mystring);
+            $mystring = str_replace(')(', ')£(', $mystring);
         }
         // In $mystring, find the parts outside of parentheses ($plainparts).
         $plainparts = preg_split($pattern, $mystring);
@@ -400,7 +403,7 @@ class helper {
             return self::$regexporiginal;
         }
         $plainors = self::index_ors($mystring, $matches);
-        // Send $list of $plainparts and $plainors to self::expand_ors() function.
+        // Expand the plain parts and the alternatives into the list of possible answers.
         return(self::expand_ors($plainparts, $plainors));
     }
 
@@ -418,17 +421,19 @@ class helper {
         $slen = count($expandedors);
         $expandedors[$slen - 1] = '';
 
-        if (isset($plainparts[0]) && $plainparts[0] == 0) { // If chunk begins with $plainparts.
+        // If chunk begins with $plainparts.
+        if (isset($plainparts[0]) && $plainparts[0] == 0) {
             $expandedors[$slen - 1] = $plainparts[1];
             array_splice($plainparts, 0, 2);
         }
-        while ((count($plainparts) != 0) || (count($plainors) != 0)) { // Go through sentence $plainparts.
+        // Go through sentence $plainparts.
+        while ((count($plainparts) != 0) || (count($plainors) != 0)) {
             $l = count($expandedors);
             for ($k = 0; $k < $l; $k++) {
                 for ($m = 0; $m < count($plainors[1]); $m++) {
                     $expandedors[] = '';
                     $slen = count($expandedors) - 1;
-                    $expandedors[$slen] = $expandedors[0].$plainors[1][$m];
+                    $expandedors[$slen] = $expandedors[0] . $plainors[1][$m];
                     if (count($plainparts)) {
                         if ($plainparts[1]) {
                             $expandedors[$slen] .= $plainparts[1];
@@ -442,9 +447,10 @@ class helper {
             array_splice($plainparts, 0, 2); // Remove current $plainparts.
         }
         // Eliminate all extra µ signs which have been placed to replace consecutive parentheses by )µ(.
-        $n = count ($expandedors);
+        $n = count($expandedors);
         for ($i = 0; $i < $n; $i++) {
-            if (is_int(strpos($expandedors[$i], 'µ') ) ) { // Corrects strpos for 1st char of a string found!
+            // Corrects strpos for 1st char of a string found!
+            if (is_int(strpos($expandedors[$i], 'µ'))) {
                 $expandedors[$i] = str_replace('µ', '', $expandedors[$i]);
             }
         }
@@ -458,7 +464,7 @@ class helper {
      */
     public static function index_plain_parts($mystring, $plainparts) {
         $indexedplainparts = [];
-        if (is_array($plainparts) ) {
+        if (is_array($plainparts)) {
             foreach ($plainparts as $parts) {
                 if ($parts) {
                     $index = strpos($mystring, $parts);
@@ -496,7 +502,7 @@ class helper {
      * @param boolean $ignorecase
      * @return string $outstring
      */
-    public static function check_beginning( $guess, $answer, $ignorecase) {
+    public static function check_beginning($guess, $answer, $ignorecase) {
         $outstring = '';
         if ($ignorecase) {
             $guessoriginal = $guess;
@@ -507,10 +513,10 @@ class helper {
         $i1 = core_text::strlen($guess);
         $i2 = core_text::strlen($answer);
         for ($i = 0; ( $i < $i1 && $i < $i2); $i++) {
-            if (strlen($answer) < $i ) {
+            if (strlen($answer) < $i) {
                 break;
             }
-            if (core_text::substr($guess, $i, 1) == core_text::substr($answer, $i , 1)) {
+            if (core_text::substr($guess, $i, 1) == core_text::substr($answer, $i, 1)) {
                 $outstring .= core_text::substr($guess, $i, 1);
             } else {
                 break;
@@ -532,7 +538,7 @@ class helper {
      * @param int $ishint
      * @return array $closest
      */
-    public static function get_closest( $guess, $answers, $ignorecase, $ishint) {
+    public static function get_closest($guess, $answers, $ignorecase, $ishint) {
         $closest[0] = ''; // Closest answer to be displayed as input field value.
         $closest[1] = ''; // Closest answer to be displayed in feedback line.
         $closest[2] = ''; // Hint state :: plus (added 1 letter), minus (removed extra chars & added 1 letter),
@@ -574,17 +580,18 @@ class helper {
                     if ($lenguess > $lenclosestahint) {
                         $closest[2] = 'minus';
                     }
-                    if (core_text::substr($a, $longestanswerlen, 1) == ' ') { // If hint letter is a space, add next one.
+                    // If hint letter is a space, add next one.
+                    if (core_text::substr($a, $longestanswerlen, 1) == ' ') {
                         $closestahint .= core_text::substr($a, $longestanswerlen + 1, 1);
                     }
                     break;
                 case 2: // Get or buy one word (including punctuation).
                     $pattern = '/\s.*/';
-                    if (preg_match($pattern, $a, $matches, PREG_OFFSET_CAPTURE, strlen($g) + 1) ) {
+                    if (preg_match($pattern, $a, $matches, PREG_OFFSET_CAPTURE, strlen($g) + 1)) {
                         $closestahint = substr($a, 0, $matches[0][1]);
                     } else {
                         $pattern = '/.*$/'; // End of sentence.
-                        if (preg_match($pattern, $a, $matches, PREG_OFFSET_CAPTURE, core_text::strlen($g)) ) {
+                        if (preg_match($pattern, $a, $matches, PREG_OFFSET_CAPTURE, core_text::strlen($g))) {
                             $closestahint = $a;
                             $closest[2] = 'complete'; // Hint gives a complete correct answer.
                         }
@@ -592,10 +599,10 @@ class helper {
                     break;
                 case 3:  // Get or buy one word OR one punctuation mark.
                     $pattern = '/(\s|(?<!\w)[\p{P}]|[\p{P}](?!\w))/';
-                    if (preg_match($pattern, $a, $matches, PREG_OFFSET_CAPTURE, strlen($g) + 1) ) {
+                    if (preg_match($pattern, $a, $matches, PREG_OFFSET_CAPTURE, strlen($g) + 1)) {
                         $index = 0;
                         $pattern = '/\s[\p{P}]/';
-                        if (preg_match($pattern, $a, $ma, PREG_OFFSET_CAPTURE, strlen($g)) ) {
+                        if (preg_match($pattern, $a, $ma, PREG_OFFSET_CAPTURE, strlen($g))) {
                             if ($matches[0][1] == $ma[0][1] + 1) {
                                 $index = 1;
                             }
@@ -603,7 +610,7 @@ class helper {
                         $closestahint = substr($a, 0, $matches[0][1] + $index);
                     } else {
                         $pattern = '/.*$/'; // End of sentence.
-                        if (preg_match($pattern, $a, $matches, PREG_OFFSET_CAPTURE, core_text::strlen($g)) ) {
+                        if (preg_match($pattern, $a, $matches, PREG_OFFSET_CAPTURE, core_text::strlen($g))) {
                             $closestahint = $a;
                             $closest[2] = 'complete'; // Hint gives a complete correct answer.
                         }
@@ -633,7 +640,7 @@ class helper {
                 case 3: // Add word or punctuation.
                     // Return fist word OR punctuation sign (e.g. Spanish inverted ? or !).
                     $pattern = '/^([\p{P}]|\s*([a-zA-Z0-9]+))/u';
-                    preg_match ($pattern, $a, $matches, PREG_OFFSET_CAPTURE);
+                    preg_match($pattern, $a, $matches, PREG_OFFSET_CAPTURE);
                     $closestahint = $matches[0][0];
             }
         }
@@ -646,12 +653,13 @@ class helper {
                 if ($ignorebegin) {
                     $closest[1] = '';
                 }
-                $closest[4] = substr ($closestahint, strlen($closesta));
+                $closest[4] = substr($closestahint, strlen($closesta));
                 break;
             case 'minus':
             case 'complete':
                 $closest[1] = $closesta;
-                $closest[4] = substr ($closestahint, strlen($closesta));
+                $closest[4] = substr($closestahint, strlen($closesta));
+                // Fall through.
             case 'minus':
                 $closest[0] = $closestahint;
                 break;
@@ -701,12 +709,12 @@ class helper {
             foreach ($wrongwords as $key => $value) {
                 $wrongwords[$key] = '<span class="wrongword">&nbsp;' . s($value) . '&nbsp;</span> ';
             }
-            unset ($result);
+            unset($result);
             $result = $misplacedwords + $wrongwords;
             ksort($result);
-            $result = implode (' ', $result);
+            $result = implode(' ', $result);
             $closest[3] = $result;
-            unset ($result);
+            unset($result);
         }
 
         return $closest;
@@ -748,7 +756,7 @@ class helper {
         if ($correctresponse) {
             return $alternatecorrectanswers;
         }
-        $closest = self::get_closest( $currentanswer, $alternatecorrectanswers, $ignorecase, $ishint);
+        $closest = self::get_closest($currentanswer, $alternatecorrectanswers, $ignorecase, $ishint);
         if ($closest[2] == 'complete') {
             return $closest;
         }
@@ -790,16 +798,20 @@ class helper {
             }
             if (!$escaped) {
                 switch ($myregexp[$i]) {
-                    case '(': $parens[$i] = 'open';
-                    break;
-                    case ')': $parens[$i] = 'close';
-                    break;
-                    case '[': $sqbrackets[$i] = 'open';
-                    break;
-                    case ']': $sqbrackets[$i] = 'close';
-                    break;
+                    case '(':
+                        $parens[$i] = 'open';
+                        break;
+                    case ')':
+                        $parens[$i] = 'close';
+                        break;
+                    case '[':
+                        $sqbrackets[$i] = 'open';
+                        break;
+                    case ']':
+                        $sqbrackets[$i] = 'close';
+                        break;
                     default:
-                    break;
+                        break;
                 }
             }
         }
@@ -835,11 +847,11 @@ class helper {
                     break;
                 case 'close':
                     if ($open) {
-                        $index = array_pop ($open);
+                        $index = array_pop($open);
                         $bracketstype[$index] = null;
                         $bracketstype[$key] = null;
                     }
-                break;
+                    break;
             }
         }
         foreach ($bracketstype as $key => $value) {
@@ -944,7 +956,7 @@ class helper {
 
         if (isset($question->id)) {
             $qid = $question->id;
-            if (isset ($SESSION->qtype_regexp_question->alternateanswers[$qid])) {
+            if (isset($SESSION->qtype_regexp_question->alternateanswers[$qid])) {
                 return $SESSION->qtype_regexp_question->alternateanswers[$qid];
             }
         }
@@ -954,7 +966,7 @@ class helper {
             if ($answer->fraction != 0) {
                 // This is Answer 1 :: do not process as regular expression.
                 if ($i == 1) {
-                    $alternateanswers[$i]['fraction'] = ($answer->fraction * 100).'%';
+                    $alternateanswers[$i]['fraction'] = ($answer->fraction * 100) . '%';
                     $alternateanswers[$i]['regexp'] = $answer->answer;
                     $alternateanswers[$i]['answers'][] = $answer->answer;
                 } else {
@@ -963,7 +975,7 @@ class helper {
                     // End permutations.
                     $r = self::expand_regexp($answer->answer);
                     if ($r) {
-                        $alternateanswers[$i]['fraction'] = ($answer->fraction * 100).'%';
+                        $alternateanswers[$i]['fraction'] = ($answer->fraction * 100) . '%';
                         $alternateanswers[$i]['regexp'] = $answer->answer;
                         if (is_array($r)) {
                             $alternateanswers[$i]['answers'] = $r; // Normal alternateanswers (expanded).
@@ -1006,7 +1018,7 @@ class helper {
             $p = preg_match_all("/_/", $ans, $matchesp);
             $n = count($matchesp[0]);
             if ($odd = $n % 2) {
-                return get_string("regexperroroddunderscores", "qtype_regexp").' '.$n;
+                return get_string("regexperroroddunderscores", "qtype_regexp") . ' ' . $n;
             }
             if ($n / 2 > self::MAX_PERMUTATION_ITEMS) {
                 return get_string('regexperrortoomanypermuteditems', 'qtype_regexp', self::MAX_PERMUTATION_ITEMS);
@@ -1059,16 +1071,16 @@ class helper {
             }
             foreach ($combinations->Permutations($nb, false) as $permutation) {
                 for ($j = 0; $j < $nb; $j++) {
-                    $res[$i] .= $matchesp[1][$j] .$permutation[$j];
+                    $res[$i] .= $matchesp[1][$j] . $permutation[$j];
                 }
-                $res[$i] .= $rightelement.'|';
+                $res[$i] .= $rightelement . '|';
             }
             $res[$i] = rtrim($res[$i], '|');
             $res[$i] .= ')';
         }
         $result = '';
         for ($i = 0; $i < $nbstaticparts - 1; $i++) {
-            $result .= $staticparts[$i].$res[$i];
+            $result .= $staticparts[$i] . $res[$i];
         }
         $result .= $staticparts[$i];
         return $result;
