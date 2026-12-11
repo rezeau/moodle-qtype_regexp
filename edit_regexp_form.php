@@ -112,11 +112,9 @@ class qtype_regexp_edit_form extends question_edit_form {
         $mform->addHelpButton('studentshowalternate', 'studentshowalternate', 'qtype_regexp');
 
         $mform->closeHeaderBefore('answersinstruct');
-        $mform->addElement('static', 'answersinstruct', get_string('notice').'.-',
-                get_string('filloutoneanswer', 'qtype_regexp'));
+        $mform->addElement('static', 'answersinstruct', get_string('notice'). '.-', get_string('filloutoneanswer', 'qtype_regexp'));
 
-        $this->add_per_answer_fields($mform, get_string('answerno', 'qtype_shortanswer', '{no}'),
-                question_bank::fraction_options());
+        $this->add_per_answer_fields($mform, get_string('answerno', 'qtype_shortanswer', '{no}'), question_bank::fraction_options());
 
         $this->add_interactive_settings();
 
@@ -164,14 +162,14 @@ class qtype_regexp_edit_form extends question_edit_form {
                 $mform->addElement('html', '<div class="alternateanswers">');
                 $alternatelist = '';
                 foreach ($alternateanswers as $key => $alternateanswer) {
-                    $mform->addElement('static', 'alternateanswer', get_string('answer').' '.$key.
-                        ' ('.$alternateanswer['fraction'].')',
-                        '<span class="regexp">'.$alternateanswer['regexp'].'</span>' );
+                    $mform->addElement('static', 'alternateanswer', get_string('answer'). ' '.$key.
+                        ' ('. $alternateanswer['fraction']. ')',
+                        '<span class="regexp">'. $alternateanswer['regexp']. '</span>' );
                     $list = '';
                     foreach ($alternateanswer['answers'] as $alternate) {
-                        $list .= '<li>'.$alternate.'</li>';
+                        $list .= '<li>'. $alternate. '</li>';
                     }
-                    $mform->addElement('static', 'alternateanswer', '', '<ul class="square">'.$list.'</ul>');
+                    $mform->addElement('static', 'alternateanswer', '', '<ul class="square">'. $list. '</ul>');
                 }
                 $mform->addElement('html', '</div>');
             }
@@ -207,7 +205,7 @@ class qtype_regexp_edit_form extends question_edit_form {
             $question->studentshowalternate = $question->options->studentshowalternate;
         } else {
             $key = 0;
-            $defaultvalues['fraction['.$key.']'] = 1;
+            $defaultvalues['fraction['. $key. ']'] = 1;
             $question = (object)((array)$question + $defaultvalues);
         }
         // Disable the score dropdown list for Answer 1 to make sure it remains at 100%.
@@ -262,9 +260,9 @@ class qtype_regexp_edit_form extends question_edit_form {
                     $parenserror = helper::check_my_parens($trimmedanswer, $markedline);
                     if ($parenserror) {
                         if (empty($errors["answeroptions[$key]"])) {
-                            $errors["answeroptions[$key]"] = get_string("regexperrorparen", "qtype_regexp").'<br />';
+                            $errors["answeroptions[$key]"] = get_string("regexperrorparen", "qtype_regexp"). '<br />';
                         } else {
-                            $errors["answeroptions[$key]"] .= get_string("regexperrorparen", "qtype_regexp").'<br />';
+                            $errors["answeroptions[$key]"] .= get_string("regexperrorparen", "qtype_regexp"). '<br />';
                         }
                         $markedline = $parenserror;
                     }
@@ -287,12 +285,12 @@ class qtype_regexp_edit_form extends question_edit_form {
                         if ($metacharserror) {
                             $illegalcharschunks = helper::splitstring($metacharserror);
                             for ($i = 0; $i < $nbchunks; $i++) {
-                                $errors["answeroptions[$key]"] .= '<br />'.$answerstringchunks[$i].'<br />'.$illegalcharschunks[$i];
+                                $errors["answeroptions[$key]"] .= '<br />'. $answerstringchunks[$i]. '<br />'. $illegalcharschunks[$i];
                             }
                         } else if ($parenserror) {
                             $illegalcharschunks = helper::splitstring($parenserror);
                             for ($i = 0; $i < $nbchunks; $i++) {
-                                $errors["answeroptions[$key]"] .= '<br />'.$answerstringchunks[$i].'<br />'.$illegalcharschunks[$i];
+                                $errors["answeroptions[$key]"] .= '<br />'. $answerstringchunks[$i]. '<br />'. $illegalcharschunks[$i];
                             }
                         }
                         $errors["answeroptions[$key]"] .= '</pre>';
@@ -324,14 +322,10 @@ class qtype_regexp_edit_form extends question_edit_form {
                     &$repeatedoptions, &$answersoption) {
         $repeated = [];
         $answeroptions = [];
-        $answeroptions[] = $mform->createElement('text', 'answer',
-                        $label, ['size' => 80]);
-        $answeroptions[] = $mform->createElement('select', 'fraction',
-                        get_string('gradenoun'), $gradeoptions);
-        $repeated[] = $mform->createElement('group', 'answeroptions',
-                        $label, $answeroptions, null, false);
-        $repeated[] = $mform->createElement('editor', 'feedback',
-                        get_string('feedback', 'question'), ['rows' => 5], $this->editoroptions);
+        $answeroptions[] = $mform->createElement('text', 'answer', $label, ['size' => 80]);
+        $answeroptions[] = $mform->createElement('select', 'fraction', get_string('gradenoun'), $gradeoptions);
+        $repeated[] = $mform->createElement('group', 'answeroptions', $label, $answeroptions, null, false);
+        $repeated[] = $mform->createElement('editor', 'feedback', get_string('feedback', 'question'), ['rows' => 5], $this->editoroptions);
         $repeatedoptions['answer']['type'] = PARAM_RAW;
         $repeatedoptions['fraction']['default'] = 0;
         $answersoption = 'answers';
@@ -344,12 +338,10 @@ class qtype_regexp_edit_form extends question_edit_form {
      * @param boolean $withclearwrong
      * @param boolean $withshownumpartscorrect
      */
-    protected function add_interactive_settings($withclearwrong = false,
-                    $withshownumpartscorrect = false) {
+    protected function add_interactive_settings($withclearwrong = false, $withshownumpartscorrect = false) {
         $mform = $this->_form;
 
-        $mform->addElement('header', 'multitriesheader',
-                        get_string('settingsformultipletries', 'qtype_regexp'));
+        $mform->addElement('header', 'multitriesheader', get_string('settingsformultipletries', 'qtype_regexp'));
 
         $penalties = [
             1.0000000,
@@ -369,8 +361,7 @@ class qtype_regexp_edit_form extends question_edit_form {
         foreach ($penalties as $penalty) {
             $penaltyoptions["$penalty"] = (100 * $penalty) . '%';
         }
-        $mform->addElement('select', 'penalty',
-                        get_string('penaltyforeachincorrecttry', 'qtype_regexp'), $penaltyoptions);
+        $mform->addElement('select', 'penalty', get_string('penaltyforeachincorrecttry', 'qtype_regexp'), $penaltyoptions);
         $mform->addHelpButton('penalty', 'penaltyforeachincorrecttry', 'qtype_regexp');
         $mform->setDefault('penalty', 0.10);
 
@@ -386,10 +377,8 @@ class qtype_regexp_edit_form extends question_edit_form {
             $repeatsatstart = $counthints;
         }
 
-        list($repeated, $repeatedoptions) = $this->get_hint_fields(
-                        $withclearwrong, $withshownumpartscorrect);
-        $this->repeat_elements($repeated, $repeatsatstart, $repeatedoptions,
-                        'numhints', 'addhint', 1, get_string('addanotherhint', 'question'), true);
+        list($repeated, $repeatedoptions) = $this->get_hint_fields($withclearwrong, $withshownumpartscorrect);
+        $this->repeat_elements($repeated, $repeatsatstart, $repeatedoptions, 'numhints', 'addhint', 1, get_string('addanotherhint', 'question'), true);
     }
 
     /**
@@ -399,5 +388,4 @@ class qtype_regexp_edit_form extends question_edit_form {
     public function qtype() {
         return 'regexp';
     }
-
 }
