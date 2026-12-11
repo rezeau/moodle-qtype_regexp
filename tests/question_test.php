@@ -52,31 +52,63 @@ final class question_test extends \advanced_testcase {
         // Test case.
         $ignorecase = true;
         $this->assertTrue((bool)qtype_regexp_question::compare_string_with_wildcard(
-                'Blue, WHITE, red', "blue, white, red" , 1, $ignorecase));
+            'Blue, WHITE, red',
+            "blue, white, red",
+            1,
+            $ignorecase
+        ));
         $ignorecase = false;
         $this->assertFalse((bool)qtype_regexp_question::compare_string_with_wildcard(
-                'Blue, WHITE, red', "blue, white, red" , 0, $ignorecase));
+            'Blue, WHITE, red',
+            "blue, white, red",
+            0,
+            $ignorecase
+        ));
         // Incorrect answers : grade = 0.
         // Detect missing word 'blue' :: True.
         $this->assertTrue((bool)qtype_regexp_question::compare_string_with_wildcard(
-                'orange and black', '--.*blue.*', 0, $ignorecase));
+            'orange and black',
+            '--.*blue.*',
+            0,
+            $ignorecase
+        ));
         // Detect missing word 'blue' :: False.
         $this->assertFalse((bool)qtype_regexp_question::compare_string_with_wildcard(
-                'orange and blue', '--.*blue.*', 0, $ignorecase));
+            'orange and blue',
+            '--.*blue.*',
+            0,
+            $ignorecase
+        ));
 
         // Detect several missing words 'blue' AND 'red' AND 'white' :: True.
         $this->assertTrue((bool)qtype_regexp_question::compare_string_with_wildcard(
-                'orange and black', '--.*(blue|red|white).*', 0, $ignorecase));
+            'orange and black',
+            '--.*(blue|red|white).*',
+            0,
+            $ignorecase
+        ));
         // Detect several missing words 'blue' AND 'red' AND 'white' :: False.
         $this->assertFalse((bool)qtype_regexp_question::compare_string_with_wildcard(
-                'orange and blue', '--.*(blue|red|white).*', 0, $ignorecase));
+            'orange and blue',
+            '--.*(blue|red|white).*',
+            0,
+            $ignorecase
+        ));
 
         // Detect missing words 'blue' OR 'red' OR 'white' :: True.
         $this->assertTrue((bool)qtype_regexp_question::compare_string_with_wildcard(
-                'orange and black', '--.*(&&blue&&red&&white).*' , 0, $ignorecase));
+            'orange and black',
+            '--.*(&&blue&&red&&white).*',
+            0,
+            $ignorecase
+        ));
         // Detect missing words 'blue' OR 'red' OR 'white' :: False.
         $this->assertFalse((bool)qtype_regexp_question::compare_string_with_wildcard(
-                'orange blue white black red', '--.*(&&blue&&red&&white).*' , 0, $ignorecase));
+            'orange blue white black red',
+            '--.*(&&blue&&red&&white).*',
+            0,
+            $ignorecase
+        ));
     }
 
     /**
@@ -126,8 +158,10 @@ final class question_test extends \advanced_testcase {
     public function test_get_correct_response(): void {
         $question = \test_question_maker::make_question('regexp');
 
-        $this->assertEquals(['answer' => "it's blue, white and red"],
-                $question->get_correct_response());
+        $this->assertEquals(
+            ['answer' => "it's blue, white and red"],
+            $question->get_correct_response()
+        );
     }
 
     /**
@@ -192,6 +226,5 @@ final class question_test extends \advanced_testcase {
             [question_classified_response::no_response()],
             $question->classify_response(['answer' => ''])
         );
-
     }
 }
