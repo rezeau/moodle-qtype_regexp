@@ -39,7 +39,6 @@ use qtype_regexp\local\helper;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_regexp extends question_type {
-
     /**
      * data used by export_to_xml (among other things possibly
      * @return array
@@ -77,20 +76,25 @@ class qtype_regexp extends question_type {
      */
     public function save_question_options($question) {
         global $DB, $SESSION;
-        $result = new stdClass;
+        $result = new stdClass();
 
         $context = $question->context;
 
-        $oldanswers = $DB->get_records('question_answers',
-                ['question' => $question->id], 'id ASC');
+        $oldanswers = $DB->get_records(
+            'question_answers',
+            ['question' => $question->id],
+            'id ASC'
+        );
 
         $answers = [];
 
         // Insert all the new answers.
         foreach ($question->answer as $key => $answerdata) {
             // Check for, and ignore, completely blank answer from the form.
-            if (trim($answerdata) == '' && $question->fraction[$key] == 0 &&
-                    html_is_blank($question->feedback[$key]['text'])) {
+            if (
+                trim($answerdata) == '' && $question->fraction[$key] == 0 &&
+                    html_is_blank($question->feedback[$key]['text'])
+            ) {
                 continue;
             }
 
@@ -110,8 +114,13 @@ class qtype_regexp extends question_type {
                 $question->fraction[$key] = 1;
             }
             $answer->fraction = $question->fraction[$key];
-            $answer->feedback = $this->import_or_save_files($question->feedback[$key],
-                    $context, 'question', 'answerfeedback', $answer->id);
+            $answer->feedback = $this->import_or_save_files(
+                $question->feedback[$key],
+                $context,
+                'question',
+                'answerfeedback',
+                $answer->id
+            );
             $answer->feedbackformat = $question->feedback[$key]['format'];
             $DB->update_record('question_answers', $answer);
 
@@ -195,7 +204,7 @@ class qtype_regexp extends question_type {
      * @param object $extra
      * @return string
      */
-    public function export_to_xml($question, qformat_xml $format, $extra=null) {
+    public function export_to_xml($question, qformat_xml $format, $extra = null) {
         $extraquestionfields = $this->extra_question_fields();
         if (!is_array($extraquestionfields)) {
             return false;
@@ -231,11 +240,11 @@ class qtype_regexp extends question_type {
      * @param stdClass $extra
      * @return boolean
      */
-    public function import_from_xml($data, $question, qformat_xml $format, $extra=null) {
+    public function import_from_xml($data, $question, qformat_xml $format, $extra = null) {
         // Check question is for us.
         $qtype = $data['@']['type'];
         if ($qtype == 'regexp') {
-            $qo = $format->import_headers( $data );
+            $qo = $format->import_headers($data);
 
             // Header parts particular to regexp.
             $qo->qtype = "regexp";
@@ -254,8 +263,13 @@ class qtype_regexp extends question_type {
                 ++$acount;
             }
             $format->import_combined_feedback($qo, $data, true);
-            $format->import_hints($qo, $data, true, false,
-                $format->get_format($qo->questiontextformat));
+            $format->import_hints(
+                $qo,
+                $data,
+                true,
+                false,
+                $format->get_format($qo->questiontextformat)
+            );
             return $qo;
         } else {
             return false;
