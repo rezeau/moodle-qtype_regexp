@@ -31,7 +31,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class moodle1_qtype_regexp_handler extends moodle1_qtype_handler {
-
     /**
      * Returns the question subpaths.
      * @return array
