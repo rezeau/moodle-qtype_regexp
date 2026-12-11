@@ -29,7 +29,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_regexp_test_helper extends question_test_helper {
-
     /**
      * must be implemented or class made abstract
      * @return array
@@ -55,8 +54,12 @@ class qtype_regexp_test_helper extends question_test_helper {
         $rx->answers = [
             13 => new question_answer(13, "it's blue, white and red", 1.0, 'The best answer.', FORMAT_HTML),
             14 => new question_answer(14, "(it('s| is) |they are )?blue, white, red", 0.8, 'An acceptable answer.', FORMAT_HTML),
-            15 => new question_answer(15, '--.*(blue|red|white).*', 0.0,
-                'You have not even found one of the colors of the French flag!', FORMAT_HTML),
+            15 => new question_answer(
+                15, 
+                '--.*(blue|red|white).*', 
+                0.0,
+                'You have not even found one of the colors of the French flag!', FORMAT_HTML
+            ),
             16 => new question_answer(16, '--.*blue.*', 0.0, 'Missing blue!', FORMAT_HTML),
             17 => new question_answer(17, '--.*(&&blue&&red&&white).*', 0.0,
                 'You have not found <em>all</em> the colors of the French flag!', FORMAT_HTML),
