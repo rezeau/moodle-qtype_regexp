@@ -31,7 +31,6 @@ use qtype_regexp\local\helper;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_regexp_renderer extends qtype_renderer {
-
     /**
      * Generate the display of the formulation part of the question shown at runtime
      * in a quiz.
@@ -55,7 +54,7 @@ class qtype_regexp_renderer extends qtype_renderer {
         $closest = helper::find_closest($question, $currentanswer, false, $hintadded);
         $question->closest = $closest;
         // If regexpadaptive behaviours replace current student response with correct beginning.
-        $currbehaviourname = get_class($qa->get_behaviour() );
+        $currbehaviourname = get_class($qa->get_behaviour());
         $currstate = $qa->get_state();
         // Showing / hiding regexp generated alternative sentences (for teacher only).
         // Changed from javascript to print_collapsible_region OCT 2012.
@@ -99,23 +98,32 @@ class qtype_regexp_renderer extends qtype_renderer {
         $input = html_writer::empty_tag('input', $inputattributes) . $feedbackimg;
 
         if ($placeholder) {
-            $questiontext = substr_replace($questiontext, $input,
-                    strpos($questiontext, $placeholder), strlen($placeholder));
+            $questiontext = substr_replace(
+                $questiontext,
+                $input,
+                strpos($questiontext, $placeholder),
+                strlen($placeholder)
+            );
         }
 
         $result = html_writer::tag('div', $questiontext, ['class' => 'qtext']);
 
         if (!$placeholder) {
             $result .= html_writer::start_tag('div', ['class' => 'ablock']);
-            $result .= get_string('answer', 'qtype_shortanswer',
-                    html_writer::tag('div', $input, ['class' => 'answer']));
+            $result .= get_string(
+                'answer',
+                'qtype_shortanswer',
+                html_writer::tag('div', $input, ['class' => 'answer'])
+            );
             $result .= html_writer::end_tag('div');
         }
 
         if ($qa->get_state() == question_state::$invalid) {
-            $result .= html_writer::nonempty_tag('div',
-                    $question->get_validation_error(['answer' => $currentanswer]),
-                    ['class' => 'validationerror']);
+            $result .= html_writer::nonempty_tag(
+                'div',
+                $question->get_validation_error(['answer' => $currentanswer]),
+                ['class' => 'validationerror']
+            );
         }
 
         return $result;
@@ -132,14 +140,20 @@ class qtype_regexp_renderer extends qtype_renderer {
         $result = '';
         $hint = null;
         if ($options->feedback) {
-            $result .= html_writer::nonempty_tag('div', $this->specific_feedback($qa),
-                    ['class' => 'specificfeedback qtype-regexp']);
+            $result .= html_writer::nonempty_tag(
+                'div',
+                $this->specific_feedback($qa),
+                ['class' => 'specificfeedback qtype-regexp']
+            );
             $hint = $qa->get_applicable_hint();
         }
 
         if ($options->numpartscorrect) {
-            $result .= html_writer::nonempty_tag('div', $this->num_parts_correct($qa),
-                    ['class' => 'numpartscorrect']);
+            $result .= html_writer::nonempty_tag(
+                'div',
+                $this->num_parts_correct($qa),
+                ['class' => 'numpartscorrect']
+            );
         }
 
         if ($hint) {
@@ -147,14 +161,20 @@ class qtype_regexp_renderer extends qtype_renderer {
         }
 
         if ($options->generalfeedback) {
-            $result .= html_writer::nonempty_tag('div', $this->general_feedback($qa),
-                    ['class' => 'generalfeedback']);
+            $result .= html_writer::nonempty_tag(
+                'div',
+                $this->general_feedback($qa),
+                ['class' => 'generalfeedback']
+            );
         }
 
         if ($options->rightanswer) {
             $displaycorrectanswers = $this->correct_response($qa);
-            $result .= html_writer::nonempty_tag('div', $displaycorrectanswers,
-                    ['class' => 'rightanswer']);
+            $result .= html_writer::nonempty_tag(
+                'div',
+                $displaycorrectanswers,
+                ['class' => 'rightanswer']
+            );
         }
 
         return $result;
@@ -177,15 +197,15 @@ class qtype_regexp_renderer extends qtype_renderer {
             break;
         }
         $closest = $question->closest;
-        if ($hintadded) { // Hint added one letter or hint added letter and answer is complete.
+        // Hint added one letter or hint added letter and answer is complete.
+        if ($hintadded) {
             $answer = $question->get_matching_answer(['answer' => $closest[0]]);
             // Help has added letter OR word and answer is complete.
             $isstateimprovable = $qa->get_behaviour()->is_state_improvable($qa->get_state());
             if ($closest[2] == 'complete' && $isstateimprovable) {
                 $closestcomplete = true;
                 $class = '"validationerror"';
-                $completemessage = '<div class='.$class.'>'.get_string("clicktosubmit", "qtype_regexp").'</div>';
-
+                $completemessage = '<div class=' . $class . '>' . get_string("clicktosubmit", "qtype_regexp") . '</div>';
             }
         } else {
             $answer = $question->get_matching_answer(['answer' => $qa->get_last_qt_var('answer')]);
@@ -196,17 +216,18 @@ class qtype_regexp_renderer extends qtype_renderer {
         if (!empty($closest)) {
             $guesserrors = $closest[5];
             if ($guesserrors) {
-                $labelwrongwords = '<span class="labelwrongword">'.get_string("wrongwords", "qtype_regexp").'</span>';
-                $labelmisplacedwords = '<span class="labelmisplacedword">'.get_string("misplacedwords", "qtype_regexp").'</span>';
+                $labelwrongwords = '<span class="labelwrongword">' . get_string("wrongwords", "qtype_regexp") . '</span>';
+                $labelmisplacedwords = '<span class="labelmisplacedword">' .
+                    get_string("misplacedwords", "qtype_regexp") . '</span>';
                 switch ($guesserrors) {
-                    case 1 :
-                        $labelerrors = '<div>'.$labelmisplacedwords.'</div>';
+                    case 1:
+                        $labelerrors = '<div>' . $labelmisplacedwords . '</div>';
                         break;
-                    case 10 :
-                        $labelerrors = '<div>'.$labelwrongwords.'</div>';
+                    case 10:
+                        $labelerrors = '<div>' . $labelwrongwords . '</div>';
                         break;
-                    case 11 :
-                        $labelerrors = '<div>'.$labelwrongwords. ' '. $labelmisplacedwords.'</div>';
+                    case 11:
+                        $labelerrors = '<div>' . $labelwrongwords . ' ' . $labelmisplacedwords . '</div>';
                         break;
                 }
             }
@@ -220,10 +241,16 @@ class qtype_regexp_renderer extends qtype_renderer {
             $answer->feedback = '';
         }
         if ($answer && $answer->feedback || $closestcomplete == true) {
-            return $question->format_text($f.$labelerrors.$answer->feedback.$completemessage,
-                $answer->feedbackformat, $qa, 'question', 'answerfeedback', $answer->id);
+            return $question->format_text(
+                $f . $labelerrors . $answer->feedback . $completemessage,
+                $answer->feedbackformat,
+                $qa,
+                'question',
+                'answerfeedback',
+                $answer->id
+            );
         } else {
-            return $f.$labelerrors;
+            return $f . $labelerrors;
         }
     }
 
@@ -239,27 +266,29 @@ class qtype_regexp_renderer extends qtype_renderer {
         $alternateanswers = helper::get_alternateanswers($question);
         $bestcorrectanswer = $alternateanswers[1]['answers'][0];
 
-        if (count($alternateanswers) == 1 ) { // No alternative answers besides the only "correct" answer.
+        // No alternative answers besides the only "correct" answer.
+        if (count($alternateanswers) == 1) {
             $displayresponses .= get_string('correctansweris', 'qtype_regexp', $bestcorrectanswer);
             // No need to display alternate answers!
             return $displayresponses;
         } else {
-            $displayresponses .= get_string('bestcorrectansweris', 'qtype_regexp', $bestcorrectanswer).'<br />';
+            $displayresponses .= get_string('bestcorrectansweris', 'qtype_regexp', $bestcorrectanswer) . '<br />';
         }
         // Teacher can always view alternate answers; student can only view if question is set to studentshowalternate.
         $canview = question_has_capability_on($question, 'view');
         if ($question->studentshowalternate || $canview) {
             $displayresponses .= $this->alternate_answers_region_start($question);
             foreach ($alternateanswers as $key => $alternateanswer) {
-                if ($key == 1) { // First (correct) Answer.
+                // First (correct) Answer.
+                if ($key == 1) {
                     if (count($alternateanswers) > 1) {
-                        $displayresponses .= get_string('correctanswersare', 'qtype_regexp').'<br />';
+                        $displayresponses .= get_string('correctanswersare', 'qtype_regexp') . '<br />';
                     }
                 } else {
                     $fraction = $alternateanswer['fraction'];
                     $displayresponses .= "<strong>$fraction</strong><br />";
                     foreach ($alternateanswer['answers'] as $alternate) {
-                        $displayresponses .= $alternate.'<br />';
+                        $displayresponses .= $alternate . '<br />';
                     }
                 }
             }
@@ -280,8 +309,14 @@ class qtype_regexp_renderer extends qtype_renderer {
     protected function alternate_answers_region_start($question): string {
         $caption = get_string('showhidealternate', 'qtype_regexp');
         if (function_exists('print_collapsible_region_start')) {
-            return print_collapsible_region_start('expandalternateanswers', 'id' . $question->id,
-                $caption, 'showhidealternate', true, true);
+            return print_collapsible_region_start(
+                'expandalternateanswers',
+                'id' . $question->id,
+                $caption,
+                'showhidealternate',
+                true,
+                true
+            );
         }
         return html_writer::start_tag('details', ['class' => 'expandalternateanswers', 'id' => 'id' . $question->id]) .
             html_writer::tag('summary', $caption);
