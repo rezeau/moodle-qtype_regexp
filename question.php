@@ -134,7 +134,10 @@ class qtype_regexp_question extends question_graded_by_strategy implements quest
      **/
     public function is_same_response(array $prevresponse, array $newresponse) {
         return question_utils::arrays_same_at_key_missing_is_blank(
-                $prevresponse, $newresponse, 'answer');
+            $prevresponse,
+            $newresponse,
+            'answer'
+        );
     }
 
     /**
@@ -230,16 +233,17 @@ class qtype_regexp_question extends question_graded_by_strategy implements quest
                 $strmissingstrings = substr($strmissingstrings, 2);
                 $openparenpos = $matches[0][0][1] - 1;
                 $closeparenpos = $openparenpos + strlen($strmissingstrings) + 4;
-                $start = substr($response1 , 0, $openparenpos);
-                $finish = substr($response1 , $closeparenpos);
-                $missingstrings = explode ('&&', $strmissingstrings);
+                $start = substr($response1, 0, $openparenpos);
+                $finish = substr($response1, $closeparenpos);
+                $missingstrings = explode('&&', $strmissingstrings);
                 foreach ($missingstrings as $missingstring) {
                     $missingstring = $start . $missingstring . $finish;
-                    if (preg_match('/' . $missingstring . '/' . $ignorecase, $response0) == 0 ) {
+                    if (preg_match('/' . $missingstring . '/' . $ignorecase, $response0) == 0) {
                         return true;
                     }
                 }
-            } else {  // This is *not* a NOT (a OR b OR c etc.) request.
+            } else {
+                // This is *not* a NOT (a OR b OR c etc.) request.
                 $response0 = $response0 ?? '';
                 $response1 = $response1 ?? '';
                 if (preg_match('/^' . $response1 . '$/' . $ignorecase, $response0) == 0) {
@@ -267,13 +271,17 @@ class qtype_regexp_question extends question_graded_by_strategy implements quest
             $answer = $this->get_matching_answer(['answer' => $currentanswer]);
             $answerid = reset($args); // Itemid is answer id.
             return $options->feedback && $answer && $answerid == $answer->id;
-
         } else if ($component == 'question' && $filearea == 'hint') {
             return $this->check_hint_file_access($qa, $options, $args);
-
         } else {
-            return parent::check_file_access($qa, $options, $component, $filearea,
-                    $args, $forcedownload);
+            return parent::check_file_access(
+                $qa,
+                $options,
+                $component,
+                $filearea,
+                $args,
+                $forcedownload
+            );
         }
     }
 
@@ -309,7 +317,10 @@ class qtype_regexp_question extends question_graded_by_strategy implements quest
             if ($preferredbehaviour == 'adaptive' && file_exists($CFG->dirroot . '/question/behaviour/regexpadaptivewithhelp/')) {
                 return question_engine::make_behaviour('regexpadaptivewithhelp', $qa, $preferredbehaviour);
             }
-            if ($preferredbehaviour == 'adaptivenopenalty' && file_exists($CFG->dirroot.'/question/behaviour/regexpadaptivewithhelpnopenalty/')) {
+            if (
+                $preferredbehaviour == 'adaptivenopenalty' &&
+                file_exists($CFG->dirroot . '/question/behaviour/regexpadaptivewithhelpnopenalty/')
+            ) {
                 return question_engine::make_behaviour('regexpadaptivewithhelpnopenalty', $qa, $preferredbehaviour);
             }
         }
