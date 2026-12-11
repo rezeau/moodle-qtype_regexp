@@ -55,7 +55,7 @@ function xmldb_qtype_regexp_upgrade($oldversion) {
             $dbman->rename_table($table, 'qtype_regexp');
         }
         // Savepoint reached.
-        upgrade_plugin_savepoint(true, 2011102300,  'qtype', 'regexp');
+        upgrade_plugin_savepoint(true, 2011102300, 'qtype', 'regexp');
     }
 
     if ($oldversion < 2012010100) {
@@ -79,7 +79,7 @@ function xmldb_qtype_regexp_upgrade($oldversion) {
         }
 
         // Savepoint reached.
-        upgrade_plugin_savepoint(true, 2012010100,  'qtype', 'regexp');
+        upgrade_plugin_savepoint(true, 2012010100, 'qtype', 'regexp');
     }
 
     return true;
