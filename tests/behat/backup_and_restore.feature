@@ -37,6 +37,7 @@ Feature: Test duplicating a quiz containing a Regexp question
     # The restored course has its own copy of "Qbank 1"; open it from Course 2's question bank list.
     And I navigate to "Question banks" in current page administration
     And I follow "Qbank 1"
+    And I apply question bank filter "Category" with value "Test questions"
     And I choose "Edit question" action for "regexp-001" in the question bank
     Then the following fields match these values:
       | Question name        | regexp-001                            |
