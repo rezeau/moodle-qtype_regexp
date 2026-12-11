@@ -25,7 +25,6 @@ namespace qtype_regexp\local;
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(helper::class)]
 final class helper_test extends \basic_testcase {
-
     /**
      * Build a minimal question object for the helper.
      *
@@ -54,9 +53,9 @@ final class helper_test extends \basic_testcase {
      */
     public function test_find_closest_escapes_student_text(): void {
         $question = $this->make_question(['The cat is black']);
-        $closest = helper::find_closest($question, 'The cat <svg/onload=alert`1`>', false, false);
+        $closest = helper::find_closest($question, 'The cat <svg/onload=alert1>', false, false);
         $this->assertStringNotContainsString('<svg', $closest[3]);
-        $this->assertStringContainsString('&lt;svg/onload=alert`1`&gt;', $closest[3]);
+        $this->assertStringContainsString('&lt;svg/onload=alert1&gt;', $closest[3]);
     }
 
     /**
