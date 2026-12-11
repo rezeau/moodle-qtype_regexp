@@ -112,7 +112,7 @@ class qtype_regexp_edit_form extends question_edit_form {
         $mform->addHelpButton('studentshowalternate', 'studentshowalternate', 'qtype_regexp');
 
         $mform->closeHeaderBefore('answersinstruct');
-        $mform->addElement('static', 'answersinstruct', get_string('notice'). '.-', get_string('filloutoneanswer', 'qtype_regexp'));
+        $mform->addElement('static', 'answersinstruct', get_string('notice') . '.-', get_string('filloutoneanswer', 'qtype_regexp'));
 
         $this->add_per_answer_fields($mform, get_string('answerno', 'qtype_shortanswer', '{no}'), question_bank::fraction_options());
 
@@ -162,14 +162,13 @@ class qtype_regexp_edit_form extends question_edit_form {
                 $mform->addElement('html', '<div class="alternateanswers">');
                 $alternatelist = '';
                 foreach ($alternateanswers as $key => $alternateanswer) {
-                    $mform->addElement('static', 'alternateanswer', get_string('answer'). ' '.$key.
-                        ' ('. $alternateanswer['fraction']. ')',
-                        '<span class="regexp">'. $alternateanswer['regexp']. '</span>' );
+                    $mform->addElement('static', 'alternateanswer', get_string('answer') . ' ' . $key . ' ('. $alternateanswer['fraction'] . ')',
+                        '<span class="regexp">' . $alternateanswer['regexp'] . '</span>' );
                     $list = '';
                     foreach ($alternateanswer['answers'] as $alternate) {
-                        $list .= '<li>'. $alternate. '</li>';
+                        $list .= '<li>' . $alternate . '</li>';
                     }
-                    $mform->addElement('static', 'alternateanswer', '', '<ul class="square">'. $list. '</ul>');
+                    $mform->addElement('static', 'alternateanswer', '', '<ul class="square">' . $list . '</ul>');
                 }
                 $mform->addElement('html', '</div>');
             }
@@ -251,7 +250,7 @@ class qtype_regexp_edit_form extends question_edit_form {
                 if ($key > 0) {
                     $parenserror = helper::check_permutations($trimmedanswer);
                     if ($parenserror) {
-                        $errors["answeroptions[$key]"] = $parenserror.'<br />';
+                        $errors["answeroptions[$key]"] = $parenserror . '<br />';
                     }
                     $markedline = '';
                     for ($i = 0; $i < strlen($trimmedanswer); $i++) {
@@ -260,9 +259,9 @@ class qtype_regexp_edit_form extends question_edit_form {
                     $parenserror = helper::check_my_parens($trimmedanswer, $markedline);
                     if ($parenserror) {
                         if (empty($errors["answeroptions[$key]"])) {
-                            $errors["answeroptions[$key]"] = get_string("regexperrorparen", "qtype_regexp"). '<br />';
+                            $errors["answeroptions[$key]"] = get_string("regexperrorparen", "qtype_regexp") . '<br />';
                         } else {
-                            $errors["answeroptions[$key]"] .= get_string("regexperrorparen", "qtype_regexp"). '<br />';
+                            $errors["answeroptions[$key]"] .= get_string("regexperrorparen", "qtype_regexp") . '<br />';
                         }
                         $markedline = $parenserror;
                     }
@@ -285,12 +284,12 @@ class qtype_regexp_edit_form extends question_edit_form {
                         if ($metacharserror) {
                             $illegalcharschunks = helper::splitstring($metacharserror);
                             for ($i = 0; $i < $nbchunks; $i++) {
-                                $errors["answeroptions[$key]"] .= '<br />'. $answerstringchunks[$i]. '<br />'. $illegalcharschunks[$i];
+                                $errors["answeroptions[$key]"] .= '<br />' . $answerstringchunks[$i] . '<br />' . $illegalcharschunks[$i];
                             }
                         } else if ($parenserror) {
                             $illegalcharschunks = helper::splitstring($parenserror);
                             for ($i = 0; $i < $nbchunks; $i++) {
-                                $errors["answeroptions[$key]"] .= '<br />'. $answerstringchunks[$i]. '<br />'. $illegalcharschunks[$i];
+                                $errors["answeroptions[$key]"] .= '<br />' . $answerstringchunks[$i] . '<br />' . $illegalcharschunks[$i];
                             }
                         }
                         $errors["answeroptions[$key]"] .= '</pre>';
@@ -318,8 +317,7 @@ class qtype_regexp_edit_form extends question_edit_form {
      * @param array $answersoption reference to return the name of $question->options field holding an array of answers
      * @return array of form fields.
      */
-    protected function get_per_answer_fields($mform, $label, $gradeoptions,
-                    &$repeatedoptions, &$answersoption) {
+    protected function get_per_answer_fields($mform, $label, $gradeoptions, &$repeatedoptions, &$answersoption) {
         $repeated = [];
         $answeroptions = [];
         $answeroptions[] = $mform->createElement('text', 'answer', $label, ['size' => 80]);
