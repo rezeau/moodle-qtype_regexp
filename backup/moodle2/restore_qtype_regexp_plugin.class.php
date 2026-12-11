@@ -110,5 +110,4 @@ class restore_qtype_regexp_plugin extends restore_qtype_plugin {
         }
         return parent::remove_excluded_question_data($questiondata, $excludefields);
     }
-
 }
